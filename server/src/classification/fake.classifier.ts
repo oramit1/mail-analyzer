@@ -1,13 +1,13 @@
 import type { Classification, Classifier, ClassifierMail, ClassifierTeam } from './classifier';
 
 const TEAM_KEYWORDS: Record<string, string[]> = {
-  Car: ['רכב', 'מכונית', 'תאונה', 'תאונת'],
-  'Home and property': ['תקרה', 'שריפה', 'הצפה', 'פריצה', 'דירה', 'מטבח'],
-  'Health and injury': ['נפצע', 'פציעה', 'בית חולים', 'בית החולים', 'אושפז', 'אשפוז'],
-  Travel: ['טיסה', 'שדה התעופה', 'מזווד', 'חופשה'],
-  'Customer service': ['סטטוס', 'מה מצב התביעה', 'מסמכים'],
+  רכב: ['רכב', 'מכונית', 'תאונה', 'תאונת'],
+  'דירה ורכוש': ['תקרה', 'שריפה', 'הצפה', 'פריצה', 'דירה', 'מטבח'],
+  'בריאות ופציעות': ['נפצע', 'פציעה', 'בית חולים', 'בית החולים', 'אושפז', 'אשפוז'],
+  'נסיעות לחו"ל': ['טיסה', 'שדה התעופה', 'מזווד', 'חופשה'],
+  'שירות לקוחות': ['סטטוס', 'מה מצב התביעה', 'מסמכים'],
 };
-const INJURY_KEYWORDS = TEAM_KEYWORDS['Health and injury'];
+const INJURY_KEYWORDS = TEAM_KEYWORDS['בריאות ופציעות'];
 const ONGOING_KEYWORDS = ['ממש עכשיו', 'ברגע זה', 'עדיין נוזל'];
 const AMOUNT_PATTERN = /(\d[\d,]*)\s*(?:₪|ש"ח|ש״ח|שקל)/;
 
@@ -23,7 +23,7 @@ export class FakeClassifier implements Classifier {
       .map((team) => team.name)
       .filter((name) => hasAny(TEAM_KEYWORDS[name] ?? []));
     const isUnclear = teamCandidates.length === 0;
-    const isGeneralRequest = teamCandidates.length === 1 && teamCandidates[0] === 'Customer service';
+    const isGeneralRequest = teamCandidates.length === 1 && teamCandidates[0] === 'שירות לקוחות';
     const amount = AMOUNT_PATTERN.exec(text);
 
     return {

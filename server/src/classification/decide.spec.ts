@@ -3,8 +3,8 @@ import { decide, type DecisionContext } from './decide';
 
 const context: DecisionContext = {
   teams: [
-    { id: 'car-id', name: 'Car' },
-    { id: 'health-id', name: 'Health and injury' },
+    { id: 'car-id', name: 'רכב' },
+    { id: 'health-id', name: 'בריאות ופציעות' },
   ],
   highAmountIls: 50_000,
   bodyTruncated: false,
@@ -17,7 +17,7 @@ function facts(overrides: Partial<Classification> = {}): Classification {
     hasInjury: false,
     damageOngoing: false,
     claimedAmountIls: null,
-    teamCandidates: ['Car'],
+    teamCandidates: ['רכב'],
     missingDetails: [],
     summary: '',
     reasoning: '',
@@ -29,6 +29,7 @@ describe('decide', () => {
   it('assigns the team without review in a clear case', () => {
     expect(decide(facts(), context)).toEqual({
       priority: 'NORMAL',
+      raisedBy: null,
       teamId: 'car-id',
       needsReview: false,
       reviewReason: null,
@@ -43,9 +44,10 @@ describe('decide', () => {
   );
 
   it('sends two teams to review, assigns none and keeps the priority', () => {
-    const result = decide(facts({ teamCandidates: ['Car', 'Health and injury'] }), context);
+    const result = decide(facts({ teamCandidates: ['רכב', 'בריאות ופציעות'] }), context);
     expect(result).toEqual({
       priority: 'NORMAL',
+      raisedBy: null,
       teamId: null,
       needsReview: true,
       reviewReason: 'MULTIPLE_TEAMS',
@@ -58,7 +60,7 @@ describe('decide', () => {
   });
 
   it('drops an unknown team and keeps the known one', () => {
-    const result = decide(facts({ teamCandidates: ['Pets', 'Car'] }), context);
+    const result = decide(facts({ teamCandidates: ['Pets', 'רכב'] }), context);
     expect(result).toMatchObject({ teamId: 'car-id', needsReview: false });
   });
 
@@ -90,5 +92,28 @@ describe('decide', () => {
       bodyTruncated: true,
     });
     expect(result.reviewReason).toBe('NO_TEAM');
+  });
+
+  describe('raisedBy', () => {
+    it.each([
+      ['HIGH_AMOUNT', { claimedAmountIls: 80_000 }],
+      ['INJURY', { hasInjury: true }],
+      ['ONGOING_DAMAGE', { damageOngoing: true }],
+      ['INJURY', { hasInjury: true, damageOngoing: true }],
+    ] as const)('is %s for %p', (raisedBy, overrides) => {
+      expect(decide(facts(overrides), context)).toMatchObject({ priority: 'URGENT', raisedBy });
+    });
+
+    it('is null when no rule applies', () => {
+      expect(decide(facts(), context).raisedBy).toBeNull();
+    });
+
+    it.each([{ hasInjury: true }, { damageOngoing: true }, { claimedAmountIls: 80_000 }])(
+      'is null for %p when the model already chose URGENT',
+      (overrides) => {
+        const result = decide(facts({ priority: 'URGENT', ...overrides }), context);
+        expect(result).toMatchObject({ priority: 'URGENT', raisedBy: null });
+      },
+    );
   });
 });

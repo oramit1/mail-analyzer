@@ -2,11 +2,11 @@ import type { DataSource } from 'typeorm';
 import { Team } from './teams/team.entity';
 
 const TEAMS = [
-  { name: 'Car', description: 'Accidents, theft and damage to vehicles' },
-  { name: 'Home and property', description: 'Floods, fires, break-ins, damaged contents' },
-  { name: 'Health and injury', description: 'Injuries, hospitalization, medical treatment' },
-  { name: 'Travel', description: 'Cancellations, luggage, events during a trip abroad' },
-  { name: 'Customer service', description: 'Status, documents, general requests' },
+  { name: 'רכב', description: 'תאונות, גניבה ונזק לכלי רכב' },
+  { name: 'דירה ורכוש', description: 'הצפות, שריפות, פריצות ונזק לתכולה' },
+  { name: 'בריאות ופציעות', description: 'פציעות, אשפוז וטיפול רפואי' },
+  { name: 'נסיעות לחו"ל', description: 'ביטולים, כבודה ואירועים במהלך נסיעה לחו"ל' },
+  { name: 'שירות לקוחות', description: 'סטטוס, מסמכים ובקשות כלליות' },
 ];
 
 /** Safe to run on every start: existing teams are left as they are. */

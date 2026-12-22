@@ -1,6 +1,6 @@
 # 02 Triage Screen (15 min)
 
-**Status:** todo
+**Status:** done
 **Depends on:** 01
 
 ## Goal
@@ -28,8 +28,8 @@ The screen should look clean, clear and smooth, like a real product, using plain
 New mail form, login, handling status, paging, UI library, state library.
 
 ## Done when
-- [ ] Sending mail 1 with the script shows it on the screen without a page refresh
-- [ ] Assigning a team removes it from review, also after a page refresh
-- [ ] The original AI decision is still shown
-- [ ] Urgent mails stand out at first glance, and nothing jumps or overflows on a laptop screen
-- [ ] With the server stopped, the screen shows an error
+- [x] Sending mail 1 with the script shows it on the screen without a page refresh
+- [x] Assigning a team removes it from review, also after a page refresh
+- [x] The original AI decision is still shown
+- [x] Urgent mails stand out at first glance, and nothing jumps or overflows on a laptop screen
+- [x] With the server stopped, the screen shows an error

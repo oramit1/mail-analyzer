@@ -44,11 +44,11 @@ A claimed amount above `HIGH_AMOUNT_ILS` (default 50,000) raises the priority by
 
 | Team | Handles |
 |---|---|
-| Car | Accidents, theft and damage to vehicles |
-| Home and property | Floods, fires, break-ins, damaged contents |
-| Health and injury | Injuries, hospitalization, medical treatment |
-| Travel | Cancellations, luggage, events during a trip abroad |
-| Customer service | Status, documents, general requests |
+| רכב | תאונות, גניבה ונזק לכלי רכב |
+| דירה ורכוש | הצפות, שריפות, פריצות ונזק לתכולה |
+| בריאות ופציעות | פציעות, אשפוז וטיפול רפואי |
+| נסיעות לחו"ל | ביטולים, כבודה ואירועים במהלך נסיעה לחו"ל |
+| שירות לקוחות | סטטוס, מסמכים ובקשות כלליות |
 
 ## 4. Non-functional requirements
 
@@ -96,6 +96,7 @@ flowchart LR
 | `missingDetails` | jsonb string array |
 | `claimedAmountIls` | nullable number |
 | `aiPriority`, `aiTeamId` | nullable. What the system decided, never changed by a human correction |
+| `raisedBy` | nullable: `INJURY`, `ONGOING_DAMAGE`, `HIGH_AMOUNT`. The code rule that raised the priority above the model's choice. Null if no rule changed it. Never changed by a human correction |
 | `correctedAt` | nullable. Set when a human approves or changes the result |
 
 **Safe default:** a new mail starts as `URGENT` + `needsReview`. Only a valid classification can lower it. If the server crashes in the middle, the mail is still at the top of the screen.
@@ -141,6 +142,7 @@ Approving without a change is a `PATCH` with the current values.
 
 1. `hasInjury` or `damageOngoing` → `URGENT`, whatever priority the model chose.
 2. Amount above the threshold → up one level.
+   If rule 1 or 2 actually changed the priority, `raisedBy` says which one. Injury comes before ongoing damage.
 3. Drop any team name that is not in the list.
 4. Exactly one team left → assign it. None → review, `NO_TEAM`. More than one → review, `MULTIPLE_TEAMS`, no team assigned.
 5. `priorityUncertain` → review, `UNCERTAIN`.
@@ -161,7 +163,7 @@ If several review reasons apply, keep the first one found. Review never lowers t
 | Empty body | Classify by subject. Both empty → 400 |
 | Very long body | Store in full, send the first 10,000 characters, review, `TOO_LONG` |
 | Amount in another currency | `claimedAmountIls` is null, amount mentioned in the summary |
-| Not a claim, or spam | `LOW`, Customer service |
+| Not a claim, or spam | `LOW`, שירות לקוחות |
 | Human corrects while classification is running | Human decision wins |
 | Hebrew, English or mixed text | Rendered with `dir="auto"` |
 

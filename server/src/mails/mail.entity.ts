@@ -1,6 +1,6 @@
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { PRIORITIES, type Priority } from '../classification/classifier';
-import { REVIEW_REASONS, type ReviewReason } from '../classification/decide';
+import { RAISE_REASONS, REVIEW_REASONS, type RaiseReason, type ReviewReason } from '../classification/decide';
 import { Team } from '../teams/team.entity';
 
 @Entity('mails')
@@ -65,6 +65,9 @@ export class Mail {
 
   @Column('uuid', { nullable: true })
   aiTeamId: string | null;
+
+  @Column('enum', { enum: RAISE_REASONS, enumName: 'mail_raise_reason', nullable: true })
+  raisedBy: RaiseReason | null;
 
   @Column('timestamptz', { nullable: true })
   correctedAt: Date | null;

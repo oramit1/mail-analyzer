@@ -10,6 +10,10 @@ export const REVIEW_REASONS = [
 ] as const;
 export type ReviewReason = (typeof REVIEW_REASONS)[number];
 
+/** The rule that raised the priority above the model's choice. */
+export const RAISE_REASONS = ['INJURY', 'ONGOING_DAMAGE', 'HIGH_AMOUNT'] as const;
+export type RaiseReason = (typeof RAISE_REASONS)[number];
+
 export interface DecisionContext {
   teams: { id: string; name: string }[];
   highAmountIls: number;
@@ -18,6 +22,7 @@ export interface DecisionContext {
 
 export interface Decision {
   priority: Priority;
+  raisedBy: RaiseReason | null;
   teamId: string | null;
   needsReview: boolean;
   reviewReason: ReviewReason | null;
@@ -29,22 +34,23 @@ export function decide(facts: Classification, context: DecisionContext): Decisio
   const reviewReason = findReviewReason(matchingTeams.length, facts, context);
 
   return {
-    priority: decidePriority(facts, context.highAmountIls),
+    ...decidePriority(facts, context.highAmountIls),
     teamId: matchingTeams.length === 1 ? matchingTeams[0].id : null,
     needsReview: reviewReason !== null,
     reviewReason,
   };
 }
 
-function decidePriority(facts: Classification, highAmountIls: number): Priority {
-  if (facts.hasInjury || facts.damageOngoing) return 'URGENT';
+function decidePriority(facts: Classification, highAmountIls: number): Pick<Decision, 'priority' | 'raisedBy'> {
+  // No rule can raise URGENT any further.
+  if (facts.priority === 'URGENT') return { priority: 'URGENT', raisedBy: null };
+  if (facts.hasInjury) return { priority: 'URGENT', raisedBy: 'INJURY' };
+  if (facts.damageOngoing) return { priority: 'URGENT', raisedBy: 'ONGOING_DAMAGE' };
 
-  const isHighAmount = facts.claimedAmountIls !== null && facts.claimedAmountIls > highAmountIls;
-  return isHighAmount ? raise(facts.priority) : facts.priority;
-}
-
-function raise(priority: Priority): Priority {
-  return priority === 'LOW' ? 'NORMAL' : 'URGENT';
+  if (facts.claimedAmountIls !== null && facts.claimedAmountIls > highAmountIls) {
+    return { priority: facts.priority === 'LOW' ? 'NORMAL' : 'URGENT', raisedBy: 'HIGH_AMOUNT' };
+  }
+  return { priority: facts.priority, raisedBy: null };
 }
 
 function findReviewReason(
