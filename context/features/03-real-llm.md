@@ -1,6 +1,6 @@
 # 03 Real LLM (5 min)
 
-**Status:** todo
+**Status:** done
 **Depends on:** 01
 
 ## Goal
@@ -24,6 +24,6 @@ Replace the fake classifier with a real model by changing one env variable.
 Changes to `decide.ts`, the service flow or the screen.
 
 ## Done when
-- [ ] Sample mails 1, 3 and 8 give the expected result
-- [ ] With a wrong key, a new mail is saved with `LLM_FAILED`
-- [ ] Setting `CLASSIFIER=fake` brings back the fake
+- [x] Sample mails 1, 3 and 8 give the expected result
+- [x] With a wrong key, a new mail is saved with `LLM_FAILED`
+- [x] Setting `CLASSIFIER=fake` brings back the fake

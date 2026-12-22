@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { CLASSIFIER, type Classifier } from './classification/classifier';
 import { FakeClassifier } from './classification/fake.classifier';
+import { LlmClassifier } from './classification/llm.classifier';
 import { Mail } from './mails/mail.entity';
 import { MailsController } from './mails/mails.controller';
 import { MailsService } from './mails/mails.service';
@@ -12,7 +13,17 @@ import { TeamsController } from './teams/teams.controller';
 function createClassifier(config: ConfigService): Classifier {
   const kind = config.getOrThrow<string>('CLASSIFIER');
   if (kind === 'fake') return new FakeClassifier();
-  throw new Error(`Unsupported CLASSIFIER "${kind}". Available: fake`);
+  if (kind !== 'llm') throw new Error(`Unsupported CLASSIFIER "${kind}". Available: fake, llm`);
+
+  // An empty value, as in .env.example, counts as missing.
+  const requireSetting = (name: string): string => {
+    const value = config.get<string>(name);
+    if (!value) throw new Error(`${name} is required when CLASSIFIER=llm`);
+    return value;
+  };
+  const provider = requireSetting('LLM_PROVIDER');
+  if (provider !== 'gemini') throw new Error(`Unsupported LLM_PROVIDER "${provider}". Available: gemini`);
+  return new LlmClassifier(requireSetting('GEMINI_API_KEY'), requireSetting('GEMINI_MODEL'));
 }
 
 @Module({

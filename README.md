@@ -25,6 +25,12 @@ npm run mail:send -- 1      # one sample mail
 npm run mail:send -- fail   # the fake classifier throws on it
 ```
 
+## Real model
+
+The default is a fake keyword classifier. To use Gemini, set `CLASSIFIER=llm` and `GEMINI_API_KEY` in `.env` and restart the server. The `fail` mail fails only with the fake classifier.
+
+On Google's unpaid tier, submitted content may be used to improve Google products and read by human reviewers. Send only invented mails there.
+
 ## Check
 
 From `server/`: `npm run typecheck` and `npm test`.

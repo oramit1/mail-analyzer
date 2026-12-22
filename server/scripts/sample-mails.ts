@@ -7,6 +7,11 @@ export interface SampleMail {
 export const SAMPLE_MAILS: SampleMail[] = [
   {
     fromAddress: 'customer1@example.com',
+    subject: 'שאלה',
+    body: '"אבא שלי נפל במדרגות ומאז לא קם מהמיטה. מה צריך לשלוח לכם?"',
+  },
+  {
+    fromAddress: 'customer1@example.com',
     subject: 'תאונה בדרך לשדה התעופה',
     body: 'שלום, הבוקר עברנו תאונת דרכים בדרך לשדה התעופה. אשתי נמצאת בבית החולים, הרכב נפגע קשה ופספסנו את הטיסה. מה עושים?',
   },
